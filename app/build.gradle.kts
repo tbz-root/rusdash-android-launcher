@@ -212,18 +212,18 @@ val downloadGeodeResourcesTask = tasks.register<DownloadAndUnzipGeodeResourcesTa
     outputDir = layout.buildDirectory.dir("geode-resources")
 }
 
-val downloadRusDashModTask = tasks.register("downloadRusDashMod") {
-    description = "Downloads RusDash .geode mod into assets"
-    val outDir = layout.buildDirectory.dir("rusdash-assets")
-    outputs.dir(outDir)
+abstract class DownloadRusDashModTask : DefaultTask() {
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
 
-    doLast {
-        val baseDir = outDir.get().asFile
-        baseDir.deleteRecursively()
-        baseDir.mkdirs()
+    @TaskAction
+    fun execute() {
+        val modsDir = File(outputDir.get().asFile, "mods")
+        modsDir.deleteRecursively()
+        modsDir.mkdirs()
 
         val modUrl = "https://github.com/tbz-root/RusDash/releases/latest/download/tabz.rusdash.geode"
-        val destFile = File(baseDir, "rusdash.geode")
+        val destFile = File(modsDir, "rusdash.geode")
 
         URI.create(modUrl).toURL().openStream().use { input ->
             destFile.outputStream().use { output ->
@@ -231,6 +231,11 @@ val downloadRusDashModTask = tasks.register("downloadRusDashMod") {
             }
         }
     }
+}
+
+val downloadRusDashModTask = tasks.register<DownloadRusDashModTask>("downloadRusDashMod") {
+    description = "Downloads RusDash .geode mod into assets/mods"
+    outputDir = layout.buildDirectory.dir("rusdash-assets")
 }
 
 abstract class MergeGeodeFilesTask : DefaultTask() {
@@ -362,7 +367,7 @@ androidComponents {
     onVariants(selector().withFlavor("distribution" to "googlePlay")) { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(
             downloadRusDashModTask,
-            { project.layout.buildDirectory.dir("rusdash-assets") }
+            DownloadRusDashModTask::outputDir
         )
         variant.sources.jniLibs?.addGeneratedSourceDirectory(
             fullDownloadTask,
