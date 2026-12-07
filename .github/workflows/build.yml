@@ -19,12 +19,8 @@ jobs:
         distribution: temurin
         cache: gradle
 
-    - name: Generate signing keystore
-      run: |
-        keytool -genkeypair -v -keystore ~/release.keystore \
-          -alias rusdash -keyalg RSA -keysize 2048 -validity 10000 \
-          -storepass rusdash123 -keypass rusdash123 \
-          -dname "CN=RusDash, OU=Dev, O=RusDash, L=Kaliningrad, S=Kaliningrad, C=RU"
+    - name: Decode keystore from secrets
+      run: echo "${{ secrets.KEYSTORE_FILE }}" | base64 -d > ~/release.keystore
 
     - name: Fix gradle permissions
       run: chmod +x ./gradlew
@@ -33,9 +29,9 @@ jobs:
       run: |
         ./gradlew app:assembleGooglePlayRelease \
           -Pandroid.injected.signing.store.file="$HOME/release.keystore" \
-          -Pandroid.injected.signing.store.password="rusdash123" \
-          -Pandroid.injected.signing.key.alias="rusdash" \
-          -Pandroid.injected.signing.key.password="rusdash123"
+          -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+          -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+          -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
 
     - name: Rename universal APK
       id: rename_apk
