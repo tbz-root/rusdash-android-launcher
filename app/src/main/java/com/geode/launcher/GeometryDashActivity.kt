@@ -43,6 +43,9 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.egl.EGLDisplay
@@ -673,33 +676,98 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
      * Copies a mod from the launcher's assets to the Geode mods directory.
      * This method is not recommended for casual use, the new mod will not be automatically removed.
      */
-    private fun loadInternalMods() {
-        val internalModBase = "mods"
+private fun loadInternalMods() {
+    val modDirectory = File(
+        LaunchUtils.getBaseDirectory(this),
+        "game/geode/mods"
+    )
+    modDirectory.mkdirs()
 
-        val modListing = try {
-            assets.list(internalModBase)
-        } catch (_: IOException) {
-            emptyArray<String>()
-        }
+    val targetModFile = File(modDirectory, "rusdash.geode")
+    val prefs = getSharedPreferences("rusdash_updater", MODE_PRIVATE)
+    val lastApkVersion = prefs.getInt("apk_version_code", -1)
 
-        val modDirectory = File(
-            LaunchUtils.getBaseDirectory(this),
-            "game/geode/mods"
-        )
-
-        modDirectory.mkdirs()
-
-        modListing?.forEach { fileName ->
-            if (fileName.endsWith(".geode")) {
-                val modOutput = File(modDirectory, fileName)
-
-                val mod = assets.open("$internalModBase/$fileName")
-                DownloadUtils.copyFile(mod, modOutput.outputStream())
-
-                println("Copied internal mod $fileName")
+    if (!targetModFile.exists() || lastApkVersion != BuildConfig.VERSION_CODE) {
+        try {
+            assets.open("mods/rusdash.geode").use { input ->
+                targetModFile.outputStream().use { output ->
+                    DownloadUtils.copyFile(input, output)
+                }
             }
+            prefs.edit()
+                .putInt("apk_version_code", BuildConfig.VERSION_CODE)
+                .remove("installed_mod_tag")
+                .apply()
+            println("Extracted bundled rusdash.geode")
+        } catch (e: IOException) {
+            Log.e("RusDashClient", "Failed to extract bundled mod", e)
         }
     }
+
+    val updateThread = Thread {
+        try {
+            val apiUrl = URL("https://github.com/tbz-root/RusDash/releases/latest/download/tabz.rusdash.geode")
+            val conn = (apiUrl.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("User-Agent", "RusDash-Android-Client")
+                connectTimeout = 3000
+                readTimeout = 3000
+            }
+
+            if (conn.responseCode == 200) {
+                val responseText = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = JSONObject(responseText)
+                val latestTag = json.optString("tag_name", "")
+                val savedTag = prefs.getString("installed_mod_tag", "")
+
+                if (latestTag.isNotEmpty() && latestTag != savedTag) {
+                    val assetsArray = json.optJSONArray("assets")
+                    var downloadUrl: String? = null
+
+                    if (assetsArray != null) {
+                        for (i in 0 until assetsArray.length()) {
+                            val asset = assetsArray.getJSONObject(i)
+                            val name = asset.optString("name", "")
+                            if (name.endsWith(".geode")) {
+                                downloadUrl = asset.optString("browser_download_url", "")
+                                break
+                            }
+                        }
+                    }
+
+                    if (!downloadUrl.isNullOrEmpty()) {
+                        val tempFile = File(cacheDir, "rusdash_update.geode")
+                        val dlConn = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 5000
+                            readTimeout = 10000
+                        }
+                        dlConn.inputStream.use { input ->
+                            tempFile.outputStream().use { output ->
+                                DownloadUtils.copyFile(input, output)
+                            }
+                        }
+
+                        if (tempFile.exists() && tempFile.length() > 100_000) {
+                            tempFile.copyTo(targetModFile, overwrite = true)
+                            tempFile.delete()
+                            prefs.edit().putString("installed_mod_tag", latestTag).apply()
+                            println("Updated rusdash.geode to $latestTag")
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w("RusDashClient", "Mod update check skipped: ${e.message}")
+        }
+    }
+
+    updateThread.start()
+    try {
+        updateThread.join(6000)
+    } catch (_: InterruptedException) {
+    }
+}
 
     private fun copyGeodeResources() {
         @Suppress("SENSELESS_COMPARISON")
