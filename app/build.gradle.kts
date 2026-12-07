@@ -212,6 +212,27 @@ val downloadGeodeResourcesTask = tasks.register<DownloadAndUnzipGeodeResourcesTa
     outputDir = layout.buildDirectory.dir("geode-resources")
 }
 
+val downloadRusDashModTask = tasks.register("downloadRusDashMod") {
+    description = "Downloads RusDash .geode mod into assets"
+    val outDir = layout.buildDirectory.dir("rusdash-assets")
+    outputs.dir(outDir)
+
+    doLast {
+        val baseDir = outDir.get().asFile
+        baseDir.deleteRecursively()
+        baseDir.mkdirs()
+
+        val modUrl = "https://github.com/tbz-root/RusDash/releases/latest/download/tabz.rusdash.geode"
+        val destFile = File(baseDir, "rusdash.geode")
+
+        URI.create(modUrl).toURL().openStream().use { input ->
+            destFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+    }
+}
+
 abstract class MergeGeodeFilesTask : DefaultTask() {
     @get:InputFile
     abstract val binary32: RegularFileProperty
@@ -249,7 +270,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.geode.launcher"
+        applicationId = "com.rusdash.launcher"
         minSdk = 24
         targetSdk = 37
         versionCode = 32
@@ -294,7 +315,7 @@ android {
 
         create("googlePlay") {
             dimension = "distribution"
-            applicationId = "com.geode.launcher.play"
+            applicationId = "com.rusdash.launcher.play"
             buildConfigField("boolean", "GOOGLE_PLAY_BUILD", "true")
             buildConfigField("String", "PREBUNDLED_GEODE", "\"$currentGeodeVersion\"")
         }
@@ -339,6 +360,10 @@ android {
 
 androidComponents {
     onVariants(selector().withFlavor("distribution" to "googlePlay")) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            downloadRusDashModTask,
+            { project.layout.buildDirectory.dir("rusdash-assets") }
+        )
         variant.sources.jniLibs?.addGeneratedSourceDirectory(
             fullDownloadTask,
             MergeGeodeFilesTask::outputDir
