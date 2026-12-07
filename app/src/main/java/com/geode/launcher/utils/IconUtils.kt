@@ -16,7 +16,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.geode.launcher.R
 
-// https://gist.github.com/tkuenneth/ddf598663f041dc79960cda503d14448?permalink_comment_id=4660486#gistcomment-4660486
+// https://github.com
 @Composable
 fun adaptiveIconPainterResource(@DrawableRes id: Int): Painter {
     val context = LocalContext.current
@@ -40,32 +40,17 @@ fun adaptiveIconPainterResource(@DrawableRes id: Int): Painter {
 }
 
 enum class ApplicationIcon {
-    DEFAULT,
-    GEODE,
-    PRIDE,
-    TRANS,
-    GREEN,
-    SAPPHIRE;
+    DEFAULT;
 
     companion object {
         fun fromId(id: String) = when (id) {
             "default" -> DEFAULT
-            "geode" -> GEODE
-            "pride" -> PRIDE
-            "trans" -> TRANS
-            "sapphire" -> SAPPHIRE
-            "green" -> GREEN
             else -> DEFAULT
         }
     }
 
     fun toId() = when (this) {
-        PRIDE -> "pride"
-        GEODE -> "geode"
         DEFAULT -> "default"
-        TRANS -> "trans"
-        SAPPHIRE -> "sapphire"
-        GREEN -> "green"
     }
 }
 
@@ -83,36 +68,6 @@ object IconUtils {
             component = "MainActivity",
             iconId = R.mipmap.ic_launcher,
             nameId = R.string.application_icon_default
-        )
-        ApplicationIcon.GEODE -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivityGeode",
-            iconId = R.mipmap.ic_launcher_geode,
-            nameId = R.string.application_icon_geode
-        )
-        ApplicationIcon.PRIDE -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivityPride",
-            iconId = R.mipmap.ic_launcher_pride,
-            nameId = R.string.application_icon_pride
-        )
-        ApplicationIcon.TRANS -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivityTrans",
-            iconId = R.mipmap.ic_launcher_trans,
-            nameId = R.string.application_icon_trans
-        )
-        ApplicationIcon.SAPPHIRE -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivitySapphire",
-            iconId = R.mipmap.ic_launcher_sapphire,
-            nameId = R.string.application_icon_sapphire,
-        )
-        ApplicationIcon.GREEN -> ApplicationIconDetails(
-            id = id.toId(),
-            component = "MainActivityGreen",
-            iconId = R.mipmap.ic_launcher_green,
-            nameId = R.string.application_icon_green,
         )
     }
 }
