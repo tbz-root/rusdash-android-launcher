@@ -502,33 +502,29 @@ val geodeColorPalette = BrandPalette(
     animatedIcon = AnimatedIconSpec(
         lightPalette = ColorPalette(
             outerColors = listOf(
-                0.0f to Color(0xfff5b11d),
-                0.10f to Color(0xfff0834d),
-                0.24f to Color(0xffe85f6b),
-                0.49f to Color(0xffc9659e),
-                1.0f to Color(0xffb9588f)
+                0.0f to Color(0xff9c27b0),
+                0.25f to Color(0xff7b1fa2),
+                0.55f to Color(0xff512da8),
+                1.0f to Color(0xff0097a7)
             ),
             innerColors = listOf(
-                0.48f to Color(0xfff2ce00),
-                0.63f to Color(0xfff4b97e),
-                0.73f to Color(0xfff7b66a),
-                1.0f to Color(0xffeb8fac)
+                0.0f to Color(0xff00e5ff),
+                0.5f to Color(0xffd500f9),
+                1.0f to Color(0xff651fff)
             )
         ),
         darkPalette = ColorPalette(
             outerColors = listOf(
-                0.0f to Color(0xfffffdff),
-                0.08f to Color(0xffF2EAF5),
-                0.12f to Color(0xffEDE5EF),
-                0.31f to Color(0xffCDB5CD),
-                0.49f to Color(0xffBA9BBC),
-                1.0f to Color(0xff8D7ACF),
+                0.0f to Color(0xffe040fb),
+                0.25f to Color(0xffb388ff),
+                0.55f to Color(0xff7c4dff),
+                1.0f to Color(0xff18ffff)
             ),
             innerColors = listOf(
-                0.48f to Color(0xffffffff),
-                0.63f to Color(0xfff5e4c2),
-                0.73f to Color(0xffe5c7ad),
-                1.0f to Color(0xffb790a9),
+                0.0f to Color(0xffffffff),
+                0.45f to Color(0xff84ffff),
+                0.75f to Color(0xffea80fc),
+                1.0f to Color(0xffb388ff)
             )
         ),
         innerId = R.drawable.geode_monochrome_inner,
@@ -920,10 +916,10 @@ fun AltMainScreen(
                             UnsupportedVersionWarning()
                         }
 
-                        val nextLauncherUpdate by launchViewModel.nextLauncherUpdate.collectAsState()
-                        if (nextLauncherUpdate != null) {
-                            LauncherUpdateIndicator()
-                        }
+                        // val nextLauncherUpdate by launchViewModel.nextLauncherUpdate.collectAsState()
+                        // if (nextLauncherUpdate != null) {
+                        //    LauncherUpdateIndicator()
+                        // }
 
                         GeodeUpdateIndicator(snackbarHostState) {
                             launchViewModel.retryUpdate()
