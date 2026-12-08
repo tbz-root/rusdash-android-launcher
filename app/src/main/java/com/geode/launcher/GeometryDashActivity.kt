@@ -678,6 +678,25 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
      */
      
     private fun loadInternalMods() {
+    val bundledDeps = listOf(
+        "geode.node-ids.geode",
+        "dasshu.badgified.geode",
+        "bitz.customprofiles.geode"
+    )
+    for (depName in bundledDeps) {
+        val depFile = File(modDirectory, depName)
+        if (!depFile.exists()) {
+            try {
+                assets.open("mods/$depName").use { input ->
+                    depFile.outputStream().use { output ->
+                        DownloadUtils.copyFile(input, output)
+                    }
+                }
+            } catch (e: IOException) {
+                Log.e("RusDashClient", "Failed to extract $depName", e)
+            }
+        }
+    }
     val modDirectory = File(
         LaunchUtils.getBaseDirectory(this),
         "game/geode/mods"
