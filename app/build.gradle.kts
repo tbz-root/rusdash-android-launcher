@@ -223,7 +223,7 @@ abstract class DownloadRusDashModTask : DefaultTask() {
         modsDir.mkdirs()
 
         val modUrl = "https://github.com/tbz-root/RusDash/releases/latest/download/tabz.rusdash.geode"
-        val destFile = File(modsDir, "rusdash.geode")
+        val destFile = File(modsDir, "tabz.rusdash.geode")
 
         URI.create(modUrl).toURL().openStream().use { input ->
             destFile.outputStream().use { output ->
@@ -369,10 +369,12 @@ androidComponents {
             downloadRusDashModTask,
             DownloadRusDashModTask::outputDir
         )
+        /*
         variant.sources.jniLibs?.addGeneratedSourceDirectory(
             fullDownloadTask,
             MergeGeodeFilesTask::outputDir
         )
+        */
         variant.sources.assets?.addGeneratedSourceDirectory(
             downloadGeodeResourcesTask,
             DownloadAndUnzipGeodeResourcesTask::outputDir
