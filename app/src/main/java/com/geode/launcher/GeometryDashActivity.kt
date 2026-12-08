@@ -677,58 +677,58 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
      * This method is not recommended for casual use, the new mod will not be automatically removed.
      */
      
-    private fun loadInternalMods() {
-    val bundledDeps = listOf(
-        "geode.node-ids.geode",
-        "dasshu.badgified.geode",
-        "bitz.customprofiles.geode"
-    )
-    for (depName in bundledDeps) {
-        val depFile = File(modDirectory, depName)
-        if (!depFile.exists()) {
+        private fun loadInternalMods() {
+        val modDirectory = File(
+            LaunchUtils.getBaseDirectory(this),
+            "game/geode/mods"
+        )
+        modDirectory.mkdirs()
+
+        val legacyFile = File(modDirectory, "rusdash.geode")
+        if (legacyFile.exists()) {
+            legacyFile.delete()
+        }
+
+        val targetModFile = File(modDirectory, "tabz.rusdash.geode")
+        val prefs = getSharedPreferences("rusdash_updater", MODE_PRIVATE)
+        val lastApkVersion = prefs.getInt("apk_version_code", -1)
+
+        if (!targetModFile.exists() || lastApkVersion != BuildConfig.VERSION_CODE) {
             try {
-                assets.open("mods/$depName").use { input ->
-                    depFile.outputStream().use { output ->
+                assets.open("mods/tabz.rusdash.geode").use { input ->
+                    targetModFile.outputStream().use { output ->
                         DownloadUtils.copyFile(input, output)
                     }
                 }
+                prefs.edit()
+                    .putInt("apk_version_code", BuildConfig.VERSION_CODE)
+                    .apply()
+                println("Extracted bundled tabz.rusdash.geode")
             } catch (e: IOException) {
-                Log.e("RusDashClient", "Failed to extract $depName", e)
+                Log.e("RusDashClient", "Failed to extract bundled mod", e)
             }
         }
-    }
-    val modDirectory = File(
-        LaunchUtils.getBaseDirectory(this),
-        "game/geode/mods"
-    )
-    modDirectory.mkdirs()
 
-    val legacyFile = File(modDirectory, "rusdash.geode")
-    if (legacyFile.exists()) {
-        legacyFile.delete()
-    }
-
-    val targetModFile = File(modDirectory, "tabz.rusdash.geode")
-    val prefs = getSharedPreferences("rusdash_updater", MODE_PRIVATE)
-    val lastApkVersion = prefs.getInt("apk_version_code", -1)
-
-    if (!targetModFile.exists() || lastApkVersion != BuildConfig.VERSION_CODE) {
-        try {
-            assets.open("mods/tabz.rusdash.geode").use { input ->
-                targetModFile.outputStream().use { output ->
-                    DownloadUtils.copyFile(input, output)
+        val bundledDeps = listOf(
+            "geode.node-ids.geode",
+            "dasshu.badgified.geode",
+            "bitz.customprofiles.geode"
+        )
+        for (depName in bundledDeps) {
+            val depFile = File(modDirectory, depName)
+            if (!depFile.exists()) {
+                try {
+                    assets.open("mods/$depName").use { input ->
+                        depFile.outputStream().use { output ->
+                            DownloadUtils.copyFile(input, output)
+                        }
+                    }
+                } catch (e: IOException) {
+                    Log.e("RusDashClient", "Failed to extract $depName", e)
                 }
             }
-            prefs.edit()
-                .putInt("apk_version_code", BuildConfig.VERSION_CODE)
-                .apply()
-            println("Extracted bundled tabz.rusdash.geode")
-        } catch (e: IOException) {
-            Log.e("RusDashClient", "Failed to extract bundled mod", e)
         }
     }
-}
-
     private fun copyGeodeResources() {
         @Suppress("SENSELESS_COMPARISON")
         if (BuildConfig.PREBUNDLED_GEODE == null) {
