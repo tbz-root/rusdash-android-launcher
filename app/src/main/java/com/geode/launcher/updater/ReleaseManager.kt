@@ -362,7 +362,6 @@ class ReleaseManager private constructor(
     }
 
     suspend fun checkLauncherUpdate() {
-
         val launcherRelease = getLatestLauncherUpdate() ?: return
 
         // unconditionally track it, we're not using it for checks and it might be good to have
@@ -373,17 +372,20 @@ class ReleaseManager private constructor(
         PreferenceUtils.get(applicationContext)
             .setString(PreferenceUtils.Key.LAST_LAUNCHER_UPDATE, launcherTag)
 
-        if (launcherTag != BuildConfig.VERSION_NAME) {
+        val normalizedTag = launcherTag.removePrefix("v")
+        val normalizedCurrent = BuildConfig.VERSION_NAME.removePrefix("v")
+        if (normalizedTag != normalizedCurrent) {
             _availableLauncherUpdateTag.value = launcherTag
         }
     }
 
     fun checkCachedLauncherUpdate() {
-
         val lastUpdate = PreferenceUtils.get(applicationContext)
             .getString(PreferenceUtils.Key.LAST_LAUNCHER_UPDATE) ?: return
 
-        if (lastUpdate != BuildConfig.VERSION_NAME) {
+        val normalizedLast = lastUpdate.removePrefix("v")
+        val normalizedCurrent = BuildConfig.VERSION_NAME.removePrefix("v")
+        if (normalizedLast != normalizedCurrent) {
             _availableLauncherUpdateTag.value = lastUpdate
         }
     }
