@@ -1,18 +1,24 @@
-# Geode Android Launcher
+# RusDash Android Launcher
 
-Launches a vanilla copy of Geometry Dash with the Geode loader added.
+Лаунчер RusDash GDPS на Android. Запускает ванильную ГД с RusDash Mod, установленными дополнениями и обычным Geode.
 
-## Shortcut Links
+> [!WARNING]
+> Открытие игры через этот лаунчер автоматически запускает RusDash GDPS
+> Направление изолированных сохранений с RusDash в оригинальную Geometry Dash может привести к блокировке аккаунта в Geometry Dash.
 
-The launcher supports a handful of links as an escape hatch when the main functionality is impaired in some way (such as needing to prevent an automatic launch due to a crash).  
-You can open these links by copying them into the URL bar in some browsers (like Chrome), or through ADB.
+## Требования
 
-| Link                                        | Action                                                                   |
-|---------------------------------------------|--------------------------------------------------------------------------|
-| geode-launcher://main                       | Opens to the main activity, forces the user to explicitly confirm launch |
-| geode-launcher://main/launch                | Opens to the game after the launcher is finished checking for updates    | 
-| geode-launcher://main/launch?safe-mode=true | Opens to the game like before, but with safe mode enabled                |
-| geode-launcher://settings                   | Opens the main settings                                                  |
-| geode-launcher://developer-settings         | Opens the developer settings                                             |
-| geode-launcher://logs                       | Opens the application logs                                               |
-| geode-launcher://crashes                    | Opens the crash dumps viewer                                             |
+1. Наличие установленной **оригинальной** Geometry Dash на устройтве.
+2. 4-5 свободных ГБ в памяти устройства.
+3. Операционная система Android (потому что это **Android** Launcher)
+
+### Как это работает?
+
+* Оригинальная Geometry Dash запускается, скачивается обязательный RusDash Mod.
+* Мод подменяет URL игровых запросов, направляя их на сервера RusDash.
+* Создаются изолированные сохранения, чтобы вы могли играть в Geometry Dash после игры на RusDash.
+
+## Обнаружили баг или проблему?
+Сообщите об этом нам [Telegram](https://t.me/RusDash), но перед этим убедитесь, что это действительно проблема с лаунчером.
+
+_Приятной игры на RusDash!_
