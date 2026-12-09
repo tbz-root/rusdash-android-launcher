@@ -1,6 +1,6 @@
 # RusDash Android Launcher
 [![Telegram](https://img.shields.io/badge/RusDash-2CA5E0?logo=telegram&logoColor=white)](https://t.me/RusDash)
-[![Web](https://img.shields.io/badge/RusDash-black?logo=googlechrome&logoColor=white)](https://t.me/RusDash)
+[![Web](https://img.shields.io/badge/RusDash-black?logo=googlechrome&logoColor=white)](https://www.rustps.online)
 
 Лаунчер RusDash GDPS на Android. Запускает копию ванильной Geometry Dash с предустановкой модов, автоматически подключающих вас к этому GDPS.
 
