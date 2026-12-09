@@ -138,7 +138,11 @@ object LauncherUpdater {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         context.startActivity(settingsIntent)
-                        _uiState.emit(LauncherUpdateState.Finished)
+                        Toast.makeText(
+                            context,
+                            "Allow installation and try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
                         return@withContext
                     }
                 }
