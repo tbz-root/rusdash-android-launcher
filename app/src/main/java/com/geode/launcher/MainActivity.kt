@@ -835,6 +835,9 @@ fun AltMainScreen(
 
     val launchUIState by launchViewModel.uiState.collectAsState()
     val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+    ReleaseManager.get(context).checkLauncherUpdate()
+    }
     var launchInSafeMode by remember {
         mutableStateOf(launchViewModel.launchArguments?.autoSafeMode == true)
     }
@@ -916,10 +919,10 @@ fun AltMainScreen(
                             UnsupportedVersionWarning()
                         }
 
-                        // val nextLauncherUpdate by launchViewModel.nextLauncherUpdate.collectAsState()
-                        // if (nextLauncherUpdate != null) {
-                        //    LauncherUpdateIndicator()
-                        // }
+                        val nextLauncherUpdate by launchViewModel.nextLauncherUpdate.collectAsState()
+                         if (nextLauncherUpdate != null) {
+                            LauncherUpdateIndicator()
+                         }
 
                         GeodeUpdateIndicator(snackbarHostState) {
                             launchViewModel.retryUpdate()
