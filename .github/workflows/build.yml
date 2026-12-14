@@ -31,17 +31,29 @@ jobs:
           -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
           -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
 
-    - name: Rename universal APK
+    - name: Rename and Sign universal APK
       id: rename_apk
       run: |
         SHORT_SHA=${GITHUB_SHA::7}
         APK_PATH=$(find ${{github.workspace}}/app/build/outputs/apk/googlePlay/release/ -name "*universal*.apk" | head -n 1)
         OUT_PATH=${{github.workspace}}/RusDash-Client-$SHORT_SHA.apk
-        mv "$APK_PATH" "$OUT_PATH"
+        
+        BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
+        "$BUILD_TOOLS/zipalign" -p -f 4 "$APK_PATH" aligned.apk
+        "$BUILD_TOOLS/apksigner" sign \
+          --ks "$HOME/release.keystore" \
+          --ks-pass pass:"${{ secrets.KEYSTORE_PASSWORD }}" \
+          --ks-key-alias "${{ secrets.KEY_ALIAS }}" \
+          --key-pass pass:"${{ secrets.KEY_PASSWORD }}" \
+          --out "$OUT_PATH" \
+          aligned.apk
+          
+        "$BUILD_TOOLS/apksigner" verify --verbose "$OUT_PATH"
         echo "path=$OUT_PATH" >> $GITHUB_OUTPUT
 
-    - name: Upload RusDash APK
-      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
       with:
-        name: RusDash-Client-APK
-        path: ${{ steps.rename_apk.outputs.path }}
+        tag_name: v-${{ github.run_number }}
+        name: RusDash Client (${{ github.run_number }})
+        files: ${{ steps.rename_apk.outputs.path }}
