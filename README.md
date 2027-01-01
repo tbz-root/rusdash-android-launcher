@@ -1,6 +1,6 @@
 # RusDash Android Launcher
 [![Telegram](https://img.shields.io/badge/RusDash-2CA5E0?logo=telegram&logoColor=white)](https://t.me/RusDash)
-[![Web](https://img.shields.io/badge/RusDash-black?logo=googlechrome&logoColor=white)](https://www.rustps.online)
+[![Web](https://img.shields.io/badge/RusDash-black?logo=googlechrome&logoColor=white)](https://www.rusdash.com)
 
 Лаунчер RusDash GDPS на Android. Запускает копию ванильной Geometry Dash с предустановкой модов, автоматически подключающих вас к этому GDPS.
 
@@ -27,6 +27,6 @@
 ### 2. Как можно предложить свою идею для проекта?
 > Вы можете предложить свою идею с помощью **Pull Request** в этот репозиторий, писать их в **Issues** или посетить наши социальные сети.
 ### 3. Могу ли я получить поддержку, если всё-таки что-то сломалось?
-> Да, отправьте письмо на support@rustps.online, указав в теме свою проблему. Не забудьте описать проблему и прикрепить логи.
+> Да, отправьте письмо на support@rusdash.com, указав в теме свою проблему. Не забудьте описать проблему и прикрепить логи.
 
 _Приятной игры на RusDash!_
